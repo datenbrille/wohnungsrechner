@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wohnungsrechner – Wien, 13. Bezirk</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+      padding: 1.5rem 1rem 2rem;
+    }
+
+    .page {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      margin-top: 0.4rem;
+      color: #6b7280;
+      font-size: 0.95rem;
+    }
+
+    /* Mobile: stacked. Desktop: side by side */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 760px) {
+      body { padding: 2rem 2rem 2.5rem; }
+      .layout {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+        gap: 1.5rem;
+      }
+    }
+
+    @media (min-width: 1100px) {
+      body { padding: 2.5rem 3rem 3rem; }
+      .layout { gap: 2rem; }
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    @media (min-width: 760px) {
+      .card { padding: 2rem; }
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9ca3af;
+      margin-bottom: 1.5rem;
+    }
+
+    .field {
+      margin-bottom: 1.4rem;
+    }
+
+    .field:last-child { margin-bottom: 0; }
+
+    .field label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 0.4rem;
+    }
+
+    .field .hint {
+      font-size: 0.78rem;
+      color: #9ca3af;
+      margin-top: 0.25rem;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 0.65rem 4rem 0.65rem 0.85rem;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 1rem;
+      color: #1a1a2e;
+      outline: none;
+      transition: border-color 0.15s;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+
+    .input-wrap input::-webkit-outer-spin-button,
+    .input-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .input-wrap input:focus { border-color: #6366f1; }
+
+    .input-wrap .unit {
+      position: absolute;
+      right: 0.85rem;
+      font-size: 0.85rem;
+      color: #9ca3af;
+      pointer-events: none;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* Results */
+    .results-card {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      border-radius: 16px;
+      padding: 1.5rem;
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(26,26,46,0.25);
+    }
+
+    @media (min-width: 760px) {
+      .results-card {
+        padding: 2rem;
+        position: sticky;
+        top: 1.5rem;
+      }
+    }
+
+    .results-card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 1.5rem;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      gap: 1rem;
+    }
+
+    .result-row:last-child { border-bottom: none; }
+
+    .result-row .label {
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.65);
+      flex-shrink: 1;
+    }
+
+    .result-row .value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #fff;
+      text-align: right;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .result-row.highlight .value {
+      font-size: 1.35rem;
+      color: #a5b4fc;
+    }
+
+    .result-row.highlight .label {
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.8);
+    }
+
+    .result-row.positive .value { color: #6ee7b7; }
+    .result-row.negative .value { color: #fca5a5; }
+
+    .divider {
+      height: 1px;
+      background: rgba(255,255,255,0.12);
+      margin: 0.25rem 0;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #9ca3af;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+<header>
+  <h1>Wohnungsrechner</h1>
+  <p>Wien, 13. Bezirk &mdash; Kauf des Anteils von Julia</p>
+</header>
+
+<div class="layout">
+<div class="card">
+  <h2>Eingabe</h2>
+
+  <div class="field">
+    <label>Aktueller Schätzwert der Wohnung</label>
+    <div class="input-wrap">
+      <input type="number" id="price" value="600000" min="0" step="1000" />
+      <span class="unit">€</span>
+    </div>
+    <p class="hint">Gesamtwert der Wohnung laut aktuellem Gutachten oder Schätzung.</p>
+  </div>
+
+  <div class="field">
+    <label>Übernahme in</label>
+    <div class="input-wrap">
+      <input type="number" id="takeover" value="3" min="0" max="50" step="1" />
+      <span class="unit">Jahren</span>
+    </div>
+    <p class="hint">In wie vielen Jahren übernehmt ihr die Wohnung? Bestimmt die Wertsteigerung und den Renovierungsabzug.</p>
+  </div>
+
+  <div class="field">
+    <label>Abbezahlungszeitraum</label>
+    <div class="input-wrap">
+      <input type="number" id="payback" value="10" min="1" max="50" step="1" />
+      <span class="unit">Jahre</span>
+    </div>
+    <p class="hint">Über wie viele Jahre wird Julias Anteil an sie ausbezahlt?</p>
+  </div>
+
+  <div class="field">
+    <label>Jährliche Wertsteigerung (Zinseszins)</label>
+    <div class="input-wrap">
+      <input type="number" id="appreciation" value="3" min="0" max="50" step="any" />
+      <span class="unit">% / Jahr</span>
+    </div>
+    <p class="hint">Jährliche Wertsteigerung – wird als Zinseszins über die gesamte Laufzeit berechnet.</p>
+  </div>
+
+  <div class="field">
+    <label>Jährlicher Renovierungsbedarf (Zinseszins)</label>
+    <div class="input-wrap">
+      <input type="number" id="deduction" value="2" min="0" max="50" step="any" />
+      <span class="unit">% / Jahr</span>
+    </div>
+    <p class="hint">Jährlicher Abschlag – wird als Zinseszins über die gesamte Laufzeit berechnet.</p>
+  </div>
+
+  <div class="field">
+    <label>Schulden Julia an Johanna</label>
+    <div class="input-wrap">
+      <input type="number" id="debt" value="50000" min="0" step="1000" />
+      <span class="unit">€</span>
+    </div>
+    <p class="hint">Betrag, den Julia Johanna noch schuldet – wird von Julias Anteil abgezogen.</p>
+  </div>
+</div>
+
+<div class="results-card" id="results">
+  <h2>Ergebnis</h2>
+
+  <div class="result-row">
+    <span class="label">Aktueller Gesamtwert</span>
+    <span class="value" id="r-current">—</span>
+  </div>
+  <div class="result-row positive">
+    <span class="label">+ Wertsteigerung in <span id="r-takeover">—</span> Jahren</span>
+    <span class="value" id="r-appreciation">—</span>
+  </div>
+  <div class="result-row negative">
+    <span class="label">− Renovierungsabzug (<span id="r-deduction-pct">—</span> % = <span id="r-deduction-amt">—</span>)</span>
+    <span class="value" id="r-deduction">—</span>
+  </div>
+  <div class="divider"></div>
+  <div class="result-row">
+    <span class="label">Gesamtwert bei Übernahme</span>
+    <span class="value" id="r-future">—</span>
+  </div>
+  <div class="result-row">
+    <span class="label">Julias Anteil (50 %)</span>
+    <span class="value" id="r-share">—</span>
+  </div>
+  <div class="result-row negative">
+    <span class="label">− Schulden Julia an Johanna</span>
+    <span class="value" id="r-debt">—</span>
+  </div>
+  <div class="divider"></div>
+  <div class="result-row">
+    <span class="label">Zu zahlender Betrag</span>
+    <span class="value" id="r-net">—</span>
+  </div>
+  <div class="divider"></div>
+  <div class="result-row highlight">
+    <span class="label">Monatliche Rate (<span id="r-payback">—</span> Jahre)</span>
+    <span class="value" id="r-monthly">—</span>
+  </div>
+</div>
+
+</div><!-- end .layout -->
+
+<footer>
+  Alle Berechnungen sind Schätzungen ohne Gewähr. Die monatliche Rate ist eine einfache lineare Aufteilung von Julias Anteil über die Laufzeit, ohne Kredit-Zinsen.
+</footer>
+
+</div><!-- end .page -->
+
+<script>
+  const ids = ['price', 'takeover', 'payback', 'appreciation', 'deduction', 'debt'];
+
+  function fmt(n) {
+    return n.toLocaleString('de-AT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+  }
+
+  function calc() {
+    const price        = parseFloat(document.getElementById('price').value)        || 0;
+    const takeover     = parseFloat(document.getElementById('takeover').value)     || 0;
+    const payback      = parseFloat(document.getElementById('payback').value)      || 0;
+    const appreciation = parseFloat(document.getElementById('appreciation').value) || 0;
+    const deduction    = parseFloat(document.getElementById('deduction').value)    || 0;
+    const debt         = parseFloat(document.getElementById('debt').value)         || 0;
+
+    const futurePriceRaw  = price * Math.pow(1 + appreciation / 100, takeover);
+    const appreciationAmt = futurePriceRaw - price;
+    const deductionAmt    = price * (Math.pow(1 + deduction / 100, takeover) - 1);
+    const futureTotal     = futurePriceRaw - deductionAmt;
+    const juliaShare      = futureTotal / 2;
+    const netPayment      = juliaShare - debt;
+    const monthly         = payback > 0 ? netPayment / (payback * 12) : 0;
+
+    document.getElementById('r-current').textContent       = fmt(price);
+    document.getElementById('r-takeover').textContent      = takeover;
+    document.getElementById('r-appreciation').textContent  = '+' + fmt(appreciationAmt);
+    document.getElementById('r-deduction-pct').textContent = deduction.toLocaleString('de-AT');
+    document.getElementById('r-deduction-amt').textContent = fmt(deductionAmt);
+    document.getElementById('r-deduction').textContent     = '−' + fmt(deductionAmt);
+    document.getElementById('r-future').textContent        = fmt(futureTotal);
+    document.getElementById('r-share').textContent         = fmt(juliaShare);
+    document.getElementById('r-debt').textContent          = '−' + fmt(debt);
+    document.getElementById('r-net').textContent           = fmt(netPayment);
+    document.getElementById('r-payback').textContent       = payback;
+    document.getElementById('r-monthly').textContent       = fmt(monthly) + ' / Monat';
+  }
+
+  function save() {
+    const data = {};
+    ids.forEach(id => data[id] = document.getElementById(id).value);
+    localStorage.setItem('wohnungsrechner', JSON.stringify(data));
+  }
+
+  function load() {
+    const raw = localStorage.getItem('wohnungsrechner');
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    ids.forEach(id => {
+      if (data[id] !== undefined) document.getElementById(id).value = data[id];
+    });
+  }
+
+  ids.forEach(id => document.getElementById(id).addEventListener('input', () => { save(); calc(); }));
+  load();
+  calc();
+</script>
+
+</body>
+</html>
